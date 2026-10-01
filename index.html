@@ -14,11 +14,10 @@
         }
 
         body {
-            /* Мягкий глубокий градиент iOS (Aurora / Liquid Glow) */
             background: 
-                radial-gradient(circle at 10% 20%, rgba(30, 60, 114, 0.45) 0%, transparent 40%),
-                radial-gradient(circle at 90% 40%, rgba(106, 17, 203, 0.35) 0%, transparent 45%),
-                radial-gradient(circle at 50% 85%, rgba(37, 117, 252, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 10% 20%, rgba(30, 60, 114, 0.5) 0%, transparent 40%),
+                radial-gradient(circle at 90% 40%, rgba(106, 17, 203, 0.4) 0%, transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(37, 117, 252, 0.35) 0%, transparent 50%),
                 #07090e;
             background-attachment: fixed;
             color: #ffffff;
@@ -47,7 +46,7 @@
             transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
-        /* Плавающая стеклянная шапка в стиле iOS Dynamic Bar */
+        /* Верхняя панель */
         .header {
             position: sticky;
             top: 12px;
@@ -71,7 +70,7 @@
         .delta {
             font-size: 15px;
             font-weight: 700;
-            color: #ff453a; /* iOS Red */
+            color: #ff453a;
             background: rgba(255, 69, 58, 0.15);
             padding: 4px 10px;
             border-radius: 12px;
@@ -83,7 +82,7 @@
             display: inline-block;
         }
 
-        /* Секции полей ввода */
+        /* Блоки ввода */
         .section-card {
             padding: 16px;
             margin-bottom: 14px;
@@ -138,7 +137,7 @@
             box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
         }
 
-        /* Блок прогресса и обратного отсчета */
+        /* Прогресс-бар */
         .progress-box {
             padding: 18px 20px;
             margin-bottom: 20px;
@@ -184,7 +183,7 @@
             transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* Заголовок очереди */
+        /* Очередь рулонов */
         .queue-header {
             margin: 20px 4px 10px 4px;
             color: rgba(255, 255, 255, 0.5);
@@ -194,11 +193,10 @@
             letter-spacing: 0.8px;
         }
 
-        /* Карточки съемов */
         .cards-list {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
             padding-bottom: 30px;
         }
 
@@ -209,27 +207,74 @@
             justify-content: space-between;
             align-items: center;
             position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
         }
 
-        /* Градиентные стеклянные оттенки смен */
         .card-day {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
         .card-night {
-            background: rgba(14, 42, 74, 0.35);
-            border: 1px solid rgba(100, 181, 246, 0.25);
+            background: rgba(14, 42, 74, 0.3);
+            border: 1px solid rgba(100, 181, 246, 0.2);
         }
 
-        /* Активная карточка с неоновым свечением */
+        /* ════════════════════════════════════════════════
+           🔥 ЧЁТКАЯ ПОДСВЕТКА АКТИВНОГО РУЛОНА (iOS NEON)
+           ════════════════════════════════════════════════ */
         .card.active-target {
-            border-color: rgba(255, 255, 255, 0.8);
-            background: rgba(255, 255, 255, 0.16);
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.18), rgba(79, 172, 254, 0.1)) !important;
+            border: 2px solid #00f2fe !important;
+            transform: scale(1.03);
+            z-index: 10;
             box-shadow: 
-                0 0 20px rgba(255, 255, 255, 0.2),
-                inset 0 1px 2px rgba(255, 255, 255, 0.5);
-            transform: scale(1.015);
+                0 0 25px rgba(0, 242, 254, 0.45),
+                0 10px 30px rgba(0, 0, 0, 0.5),
+                inset 0 1px 2px rgba(255, 255, 255, 0.8) !important;
+            animation: pulse-border 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse-border {
+            0% {
+                box-shadow: 0 0 18px rgba(0, 242, 254, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+            }
+            50% {
+                box-shadow: 0 0 32px rgba(0, 242, 254, 0.7), inset 0 1px 4px rgba(255, 255, 255, 1);
+            }
+            100% {
+                box-shadow: 0 0 18px rgba(0, 242, 254, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+            }
+        }
+
+        .card.active-target .card-time {
+            color: #ffffff;
+            text-shadow: 0 0 14px rgba(0, 242, 254, 0.8);
+            font-size: 28px;
+        }
+
+        .card.active-target .card-number {
+            color: #00f2fe;
+            font-weight: 800;
+        }
+
+        /* Индикатор "ТЕКУЩИЙ СЪЕМ" */
+        .current-badge {
+            display: none;
+            background: #00f2fe;
+            color: #051424;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 6px;
+            margin-left: 6px;
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.8);
+        }
+
+        .card.active-target .current-badge {
+            display: inline-block;
         }
 
         .card-info {
@@ -238,10 +283,16 @@
             gap: 4px;
         }
 
+        .card-header-row {
+            display: flex;
+            align-items: center;
+        }
+
         .card-number {
             font-size: 12px;
             font-weight: 600;
             color: rgba(255, 255, 255, 0.6);
+            transition: color 0.3s ease;
         }
 
         .card-badge {
@@ -272,19 +323,18 @@
             font-weight: 800;
             letter-spacing: -0.5px;
             color: #ffffff;
+            transition: font-size 0.2s ease, text-shadow 0.2s ease;
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <!-- Верхняя панель Liquid Glass -->
     <header class="header glass-panel">
         <h1>⚙️ РАСЧЁТ</h1>
         <div id="diffText" class="delta"></div>
     </header>
 
-    <!-- Блок справки -->
     <section class="section-card glass-panel">
         <div class="section-title">Справка (Дельта)</div>
         <div class="input-row">
@@ -299,7 +349,6 @@
         </div>
     </section>
 
-    <!-- Блок основных параметров -->
     <section class="section-card glass-panel">
         <div class="section-title">Параметры съёмов</div>
         <div class="input-row">
@@ -314,7 +363,6 @@
         </div>
     </section>
 
-    <!-- Блок прогресс-бара -->
     <section id="progressBox" class="progress-box glass-panel">
         <div class="progress-info">
             <span id="nextShotNumber" class="progress-next">Следующий: №--</span>
@@ -435,7 +483,10 @@
                 card.className = `card glass-panel ${isDay ? 'card-day' : 'card-night'}`;
                 card.innerHTML = `
                     <div class="card-info">
-                        <span class="card-number">${i + 1} рулон</span>
+                        <div class="card-header-row">
+                            <span class="card-number">${i + 1} рулон</span>
+                            <span class="current-badge">СЕЙЧАС</span>
+                        </div>
                         <span class="card-badge ${isDay ? 'badge-day' : 'badge-night'}">${isDay ? 'Дневная смена' : 'Ночная смена'}</span>
                     </div>
                     <div class="card-time">${formatTime(shotTimeMinutes)}</div>
@@ -461,6 +512,7 @@
             return diff > 0 && diff <= 720;
         });
 
+        // Снимаем класс со всех карточек
         document.querySelectorAll('.card').forEach(c => c.classList.remove('active-target'));
 
         if (nextIndex === -1) {
@@ -472,7 +524,9 @@
 
         const targetShot = currentSchedule[nextIndex];
         const activeCard = document.getElementById(`card-shot-${targetShot.number}`);
-        if (activeCard) activeCard.classList.add('active-target');
+        if (activeCard) {
+            activeCard.classList.add('active-target');
+        }
 
         let prevMinutes = (nextIndex > 0)
             ? currentSchedule[nextIndex - 1].minutes % 1440
