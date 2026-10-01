@@ -14,11 +14,12 @@
         }
 
         body {
+            /* Спокойный глубокий тёмный фон */
             background: 
-                radial-gradient(circle at 10% 20%, rgba(30, 60, 114, 0.5) 0%, transparent 40%),
-                radial-gradient(circle at 90% 40%, rgba(106, 17, 203, 0.4) 0%, transparent 45%),
-                radial-gradient(circle at 50% 85%, rgba(37, 117, 252, 0.35) 0%, transparent 50%),
-                #07090e;
+                radial-gradient(circle at 15% 15%, rgba(45, 55, 72, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 85% 35%, rgba(26, 32, 44, 0.6) 0%, transparent 50%),
+                radial-gradient(circle at 50% 85%, rgba(30, 41, 59, 0.4) 0%, transparent 50%),
+                #0a0c10;
             background-attachment: fixed;
             color: #ffffff;
             padding: 16px;
@@ -33,17 +34,17 @@
             position: relative;
         }
 
-        /* Общий стиль Liquid Glass */
+        /* Общий стиль матового стекла */
         .glass-panel {
-            background: rgba(255, 255, 255, 0.07);
-            backdrop-filter: blur(28px) saturate(190%);
-            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
             border-radius: 24px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             box-shadow: 
-                0 8px 32px 0 rgba(0, 0, 0, 0.37),
-                inset 0 1px 1px 0 rgba(255, 255, 255, 0.3);
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+                0 8px 30px rgba(0, 0, 0, 0.35),
+                inset 0 1px 1px rgba(255, 255, 255, 0.25);
+            transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
 
         /* Верхняя панель */
@@ -68,13 +69,13 @@
         }
 
         .delta {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
             color: #ff453a;
-            background: rgba(255, 69, 58, 0.15);
+            background: rgba(255, 69, 58, 0.12);
             padding: 4px 10px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 69, 58, 0.3);
+            border: 1px solid rgba(255, 69, 58, 0.25);
             display: none;
         }
 
@@ -93,7 +94,7 @@
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.8px;
-            color: rgba(255, 255, 255, 0.55);
+            color: rgba(255, 255, 255, 0.5);
             margin-bottom: 12px;
             padding-left: 4px;
         }
@@ -113,14 +114,14 @@
         .input-group label {
             font-size: 12px;
             font-weight: 500;
-            color: rgba(255, 255, 255, 0.65);
+            color: rgba(255, 255, 255, 0.6);
             padding-left: 4px;
         }
 
         .input-group input {
             width: 100%;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 16px;
             padding: 12px 14px;
             font-size: 18px;
@@ -132,9 +133,8 @@
         }
 
         .input-group input:focus {
-            background: rgba(255, 255, 255, 0.12);
-            border-color: rgba(255, 255, 255, 0.6);
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
         }
 
         /* Прогресс-бар */
@@ -158,7 +158,7 @@
         }
 
         .progress-remaining {
-            font-weight: 800;
+            font-weight: 700;
             color: #ffffff;
             background: rgba(255, 255, 255, 0.12);
             padding: 3px 8px;
@@ -167,23 +167,21 @@
 
         .progress-track {
             width: 100%;
-            height: 8px;
+            height: 7px;
             background-color: rgba(255, 255, 255, 0.1);
             border-radius: 10px;
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         .progress-fill {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, #ff453a, #ff9f0a);
+            background: #ffffff;
             border-radius: 10px;
-            box-shadow: 0 0 12px rgba(255, 69, 58, 0.5);
             transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* Очередь рулонов */
+        /* Список карточек */
         .queue-header {
             margin: 20px 4px 10px 4px;
             color: rgba(255, 255, 255, 0.5);
@@ -196,7 +194,7 @@
         .cards-list {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
             padding-bottom: 30px;
         }
 
@@ -207,73 +205,57 @@
             justify-content: space-between;
             align-items: center;
             position: relative;
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+            transition: all 0.25s ease;
         }
 
         .card-day {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .card-night {
-            background: rgba(14, 42, 74, 0.3);
-            border: 1px solid rgba(100, 181, 246, 0.2);
+            background: rgba(14, 30, 50, 0.25);
+            border: 1px solid rgba(100, 181, 246, 0.15);
         }
 
         /* ════════════════════════════════════════════════
-           🔥 ЧЁТКАЯ ПОДСВЕТКА АКТИВНОГО РУЛОНА (iOS NEON)
+           🎧 СТИЛЬ АКТИВНОЙ КАРТОЧКИ (LibrePods / Clean iOS)
            ════════════════════════════════════════════════ */
         .card.active-target {
-            background: linear-gradient(135deg, rgba(0, 242, 254, 0.18), rgba(79, 172, 254, 0.1)) !important;
-            border: 2px solid #00f2fe !important;
-            transform: scale(1.03);
-            z-index: 10;
+            background: rgba(255, 255, 255, 0.14) !important;
+            backdrop-filter: blur(35px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(35px) saturate(180%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
             box-shadow: 
-                0 0 25px rgba(0, 242, 254, 0.45),
-                0 10px 30px rgba(0, 0, 0, 0.5),
-                inset 0 1px 2px rgba(255, 255, 255, 0.8) !important;
-            animation: pulse-border 2.5s infinite ease-in-out;
-        }
-
-        @keyframes pulse-border {
-            0% {
-                box-shadow: 0 0 18px rgba(0, 242, 254, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.8);
-            }
-            50% {
-                box-shadow: 0 0 32px rgba(0, 242, 254, 0.7), inset 0 1px 4px rgba(255, 255, 255, 1);
-            }
-            100% {
-                box-shadow: 0 0 18px rgba(0, 242, 254, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.8);
-            }
+                0 10px 25px rgba(0, 0, 0, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+            transform: scale(1.018);
+            z-index: 5;
         }
 
         .card.active-target .card-time {
             color: #ffffff;
-            text-shadow: 0 0 14px rgba(0, 242, 254, 0.8);
-            font-size: 28px;
-        }
-
-        .card.active-target .card-number {
-            color: #00f2fe;
             font-weight: 800;
         }
 
-        /* Индикатор "ТЕКУЩИЙ СЪЕМ" */
-        .current-badge {
-            display: none;
-            background: #00f2fe;
-            color: #051424;
-            font-size: 10px;
-            font-weight: 900;
-            letter-spacing: 0.6px;
-            text-transform: uppercase;
-            padding: 2px 7px;
-            border-radius: 6px;
-            margin-left: 6px;
-            box-shadow: 0 0 10px rgba(0, 242, 254, 0.8);
+        .card.active-target .card-number {
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 700;
         }
 
-        .card.active-target .current-badge {
+        /* Зелёная точка статуса подключения/активности */
+        .status-dot {
+            display: none;
+            width: 7px;
+            height: 7px;
+            background-color: #30d158; /* Apple System Green */
+            border-radius: 50%;
+            margin-right: 8px;
+            box-shadow: 0 0 8px rgba(48, 209, 88, 0.6);
+            flex-shrink: 0;
+        }
+
+        .card.active-target .status-dot {
             display: inline-block;
         }
 
@@ -292,13 +274,13 @@
             font-size: 12px;
             font-weight: 600;
             color: rgba(255, 255, 255, 0.6);
-            transition: color 0.3s ease;
+            transition: color 0.25s ease;
         }
 
         .card-badge {
             font-size: 10px;
             font-weight: 700;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.3px;
             text-transform: uppercase;
             padding: 2px 6px;
             border-radius: 6px;
@@ -307,23 +289,23 @@
         }
 
         .badge-day {
-            background: rgba(255, 213, 79, 0.15);
+            background: rgba(255, 213, 79, 0.12);
             color: #ffd54f;
-            border: 1px solid rgba(255, 213, 79, 0.3);
+            border: 1px solid rgba(255, 213, 79, 0.2);
         }
 
         .badge-night {
-            background: rgba(100, 181, 246, 0.15);
+            background: rgba(100, 181, 246, 0.12);
             color: #64b5f6;
-            border: 1px solid rgba(100, 181, 246, 0.3);
+            border: 1px solid rgba(100, 181, 246, 0.2);
         }
 
         .card-time {
-            font-size: 26px;
-            font-weight: 800;
+            font-size: 25px;
+            font-weight: 700;
             letter-spacing: -0.5px;
-            color: #ffffff;
-            transition: font-size 0.2s ease, text-shadow 0.2s ease;
+            color: rgba(255, 255, 255, 0.9);
+            transition: color 0.25s ease;
         }
     </style>
 </head>
@@ -439,7 +421,6 @@
     }
 
     function recalculate() {
-        // 1. Дельта справки
         const t1 = parseMinutes(t1Input.value);
         const t2 = parseMinutes(t2Input.value);
 
@@ -455,7 +436,6 @@
             diffText.classList.remove('show');
         }
 
-        // 2. Расчет рулонов
         const startMins = parseMinutes(startInput.value);
         const avgMins = parseMinutes(avgInput.value);
 
@@ -484,8 +464,8 @@
                 card.innerHTML = `
                     <div class="card-info">
                         <div class="card-header-row">
+                            <span class="status-dot"></span>
                             <span class="card-number">${i + 1} рулон</span>
-                            <span class="current-badge">СЕЙЧАС</span>
                         </div>
                         <span class="card-badge ${isDay ? 'badge-day' : 'badge-night'}">${isDay ? 'Дневная смена' : 'Ночная смена'}</span>
                     </div>
@@ -512,7 +492,6 @@
             return diff > 0 && diff <= 720;
         });
 
-        // Снимаем класс со всех карточек
         document.querySelectorAll('.card').forEach(c => c.classList.remove('active-target'));
 
         if (nextIndex === -1) {
