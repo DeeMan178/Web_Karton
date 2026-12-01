@@ -307,6 +307,59 @@
             color: rgba(255, 255, 255, 0.9);
             transition: color 0.25s ease;
         }
+    
+        /* Подсказка в заголовке очереди */
+        .queue-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+        .queue-hint { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 11px; color: rgba(255, 255, 255, 0.35); }
+        .hidden-info { margin: 0 4px 10px; font-size: 11px; color: rgba(255, 255, 255, 0.35); text-align: center; }
+
+        /* Карточка рулона кликабельна */
+        .card { cursor: pointer; user-select: none; -webkit-user-select: none; }
+        .card:hover { border-color: rgba(255, 255, 255, 0.3); }
+        .card:active { transform: scale(0.985); }
+        .card.active-target:hover { border-color: rgba(255, 255, 255, 0.55) !important; }
+        .card.active-target:active { transform: scale(1.01); }
+        .card-chevron { font-size: 24px; line-height: 1; color: rgba(255, 255, 255, 0.3); margin-left: 10px; }
+        .card-right { display: flex; align-items: center; flex-shrink: 0; }
+        .card-edited { color: #ffd54f; font-size: 12px; margin-left: 4px; }
+
+        /* ═══ Окно редактирования рулона ═══ */
+        .modal-overlay {
+            position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100;
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .modal-overlay.show { opacity: 1; pointer-events: auto; }
+        .modal {
+            width: 100%; max-width: 340px; padding: 20px;
+            transform: translateY(14px) scale(0.97);
+            transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .modal-overlay.show .modal { transform: translateY(0) scale(1); }
+        .modal-title { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+        .modal-subtitle { font-size: 12px; color: rgba(255, 255, 255, 0.55); margin: 4px 0 16px; padding-left: 4px; }
+        .modal .input-group input { text-align: center; }
+        .modal-error { min-height: 16px; font-size: 12px; color: #ff453a; margin-top: 8px; padding-left: 4px; }
+        .modal-actions { display: flex; gap: 8px; margin-top: 8px; }
+        .btn {
+            flex: 1; border-radius: 14px; padding: 12px 10px;
+            font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer;
+            background: rgba(255, 255, 255, 0.1); color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn.primary { background: #ffffff; color: #0a0c10; border-color: #ffffff; }
+        .modal-link {
+            display: block; width: 100%; margin-top: 12px; padding: 4px;
+            background: none; border: none; font-family: inherit;
+            font-size: 12px; color: rgba(255, 255, 255, 0.55); cursor: pointer;
+        }
+        .modal-link:hover { color: #ffffff; }
     </style>
 </head>
 <body>
@@ -355,9 +408,38 @@
         </div>
     </section>
 
-    <div class="queue-header">Очередь съёмов (Расчёт)</div>
+    <div class="queue-header">
+        <span>Очередь съёмов (Расчёт)</span>
+        <span class="queue-hint">нажмите на рулон, чтобы изменить</span>
+    </div>
+    <div id="hiddenInfo" class="hidden-info" style="display: none;"></div>
     <main id="scheduleList" class="cards-list"></main>
 </div>
+
+
+    <!-- Окно редактирования рулона -->
+    <div id="editorOverlay" class="modal-overlay">
+        <div class="modal glass-panel" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+            <div id="editorTitle" class="modal-title">Рулон</div>
+            <div id="editorSubtitle" class="modal-subtitle"></div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Номер</label>
+                    <input type="text" id="editNumber" inputmode="numeric" maxlength="4" placeholder="1" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>Время съёма</label>
+                    <input type="text" id="editTime" placeholder="00:00" maxlength="5" inputmode="numeric" autocomplete="off">
+                </div>
+            </div>
+            <div id="editError" class="modal-error"></div>
+            <div class="modal-actions">
+                <button type="button" id="editCancel" class="btn">Отмена</button>
+                <button type="button" id="editSave" class="btn primary">Сохранить</button>
+            </div>
+            <button type="button" id="editReset" class="modal-link" style="display: none;">↺ Вернуть расчётное время</button>
+        </div>
+    </div>
 
 <script>
     const t1Input = document.getElementById('time1');
@@ -371,39 +453,79 @@
     const remainingTimeText = document.getElementById('remainingTimeText');
     const progressFill = document.getElementById('progressFill');
 
+    // Элементы окна редактирования рулона
+    const editorOverlay = document.getElementById('editorOverlay');
+    const editorTitle = document.getElementById('editorTitle');
+    const editorSubtitle = document.getElementById('editorSubtitle');
+    const editNumber = document.getElementById('editNumber');
+    const editTime = document.getElementById('editTime');
+    const editError = document.getElementById('editError');
+    const hiddenInfo = document.getElementById('hiddenInfo');
+    const btnSave = document.getElementById('editSave');
+    const btnCancel = document.getElementById('editCancel');
+    const btnReset = document.getElementById('editReset');
+
     const STORAGE_KEYS = {
         time1: 'karton_web_time1',
         time2: 'karton_web_time2',
         start: 'karton_web_start',
-        avg: 'karton_web_avg'
+        avg: 'karton_web_avg',
+        schedule: 'karton_web_schedule'
     };
 
-    let currentSchedule = [];
+    const MAX_SHOTS = 20;
+    const DAY_SHIFT_START = 8 * 60 + 30;   // 08:30
+    const DAY_SHIFT_END = 20 * 60 + 30;    // 20:30
 
-    function applyTimeMask(input, key) {
+    // Расписание: [{ number, minutes (абсолютные минуты от начала плана), anchor (изменён вручную) }]
+    let currentSchedule = [];
+    let editingIndex = -1;
+
+    // Безопасный доступ к localStorage (в некоторых WebView он запрещён)
+    function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+    function lsSet(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+
+    function todOf(minutes) { return ((minutes % 1440) + 1440) % 1440; }
+    function isDayShift(minutes) { const t = todOf(minutes); return t >= DAY_SHIFT_START && t < DAY_SHIFT_END; }
+    function shiftName(minutes) { return isDayShift(minutes) ? 'Дневная смена' : 'Ночная смена'; }
+
+    // Маска ввода ЧЧ:ММ
+    function attachTimeMask(input, onChange) {
         input.addEventListener('input', () => {
-            let val = input.value.replace(/\D/g, '').substring(0, 4);
-            if (val.length >= 3) {
-                input.value = val.substring(0, 2) + ':' + val.substring(2);
-            } else {
-                input.value = val;
-            }
-            localStorage.setItem(key, input.value);
-            recalculate();
+            const digits = input.value.replace(/\D/g, '').substring(0, 4);
+            input.value = digits.length >= 3 ? digits.substring(0, 2) + ':' + digits.substring(2) : digits;
+            onChange(input.value);
         });
     }
 
-    applyTimeMask(t1Input, STORAGE_KEYS.time1);
-    applyTimeMask(t2Input, STORAGE_KEYS.time2);
-    applyTimeMask(startInput, STORAGE_KEYS.start);
-    applyTimeMask(avgInput, STORAGE_KEYS.avg);
+    attachTimeMask(t1Input, v => { lsSet(STORAGE_KEYS.time1, v); updateDelta(); });
+    attachTimeMask(t2Input, v => { lsSet(STORAGE_KEYS.time2, v); updateDelta(); });
+    // Изменение «Начало» — это новый план: список строится с нуля
+    attachTimeMask(startInput, v => { lsSet(STORAGE_KEYS.start, v); currentSchedule = []; rebuild(); });
+    // Изменение «Среднее» — перестройка с сохранением ручных правок
+    attachTimeMask(avgInput, v => { lsSet(STORAGE_KEYS.avg, v); rebuild(); });
+    attachTimeMask(editTime, () => { editError.textContent = ''; });
 
     function loadSavedData() {
-        t1Input.value = localStorage.getItem(STORAGE_KEYS.time1) || '';
-        t2Input.value = localStorage.getItem(STORAGE_KEYS.time2) || '';
-        startInput.value = localStorage.getItem(STORAGE_KEYS.start) || '';
-        avgInput.value = localStorage.getItem(STORAGE_KEYS.avg) || '';
-        recalculate();
+        t1Input.value = lsGet(STORAGE_KEYS.time1) || '';
+        t2Input.value = lsGet(STORAGE_KEYS.time2) || '';
+        startInput.value = lsGet(STORAGE_KEYS.start) || '';
+        avgInput.value = lsGet(STORAGE_KEYS.avg) || '';
+
+        currentSchedule = [];
+        try {
+            const saved = JSON.parse(lsGet(STORAGE_KEYS.schedule) || 'null');
+            if (Array.isArray(saved)) {
+                currentSchedule = saved
+                    .filter(a => Array.isArray(a))
+                    .map(a => ({ number: parseInt(a[0], 10) || 0, minutes: parseInt(a[1], 10) || 0, anchor: !!a[2] }));
+            }
+        } catch (e) {
+            currentSchedule = [];
+        }
+
+        updateDelta();
+        rebuild();
     }
 
     function parseMinutes(timeStr) {
@@ -420,7 +542,7 @@
         return `${h}:${m}`;
     }
 
-    function recalculate() {
+    function updateDelta() {
         const t1 = parseMinutes(t1Input.value);
         const t2 = parseMinutes(t2Input.value);
 
@@ -429,112 +551,237 @@
             if (diff <= 0) diff += 1440;
             const diffH = Math.floor(diff / 60).toString().padStart(2, '0');
             const diffM = (diff % 60).toString().padStart(2, '0');
-            diffText.innerText = `Δ ${diffH}:${diffM}`;
+            diffText.textContent = `Δ ${diffH}:${diffM}`;
             diffText.classList.add('show');
         } else {
-            diffText.innerText = '';
+            diffText.textContent = '';
             diffText.classList.remove('show');
-        }
-
-        const startMins = parseMinutes(startInput.value);
-        const avgMins = parseMinutes(avgInput.value);
-
-        scheduleList.innerHTML = '';
-        currentSchedule = [];
-
-        if (startMins !== null && avgMins !== null && avgMins > 0) {
-            const maxShots = 20;
-
-            for (let i = 0; i < maxShots; i++) {
-                const shotTimeMinutes = startMins + (avgMins * i);
-                currentSchedule.push({
-                    number: i + 1,
-                    minutes: shotTimeMinutes,
-                    formatted: formatTime(shotTimeMinutes)
-                });
-
-                const dayStart = 8 * 60 + 30;
-                const dayEnd = 20 * 60 + 30;
-                const currentDayMinute = ((shotTimeMinutes % 1440) + 1440) % 1440;
-                const isDay = currentDayMinute >= dayStart && currentDayMinute < dayEnd;
-
-                const card = document.createElement('div');
-                card.id = `card-shot-${i + 1}`;
-                card.className = `card glass-panel ${isDay ? 'card-day' : 'card-night'}`;
-                card.innerHTML = `
-                    <div class="card-info">
-                        <div class="card-header-row">
-                            <span class="status-dot"></span>
-                            <span class="card-number">${i + 1} рулон</span>
-                        </div>
-                        <span class="card-badge ${isDay ? 'badge-day' : 'badge-night'}">${isDay ? 'Дневная смена' : 'Ночная смена'}</span>
-                    </div>
-                    <div class="card-time">${formatTime(shotTimeMinutes)}</div>
-                `;
-                scheduleList.appendChild(card);
-            }
-            progressBox.style.display = 'block';
-            updateTimer();
-        } else {
-            progressBox.style.display = 'none';
         }
     }
 
+    // Пересборка списка. Изменённые вручную рулоны (anchor) сохраняют своё время и номер,
+    // остальные перестраиваются от предыдущего: время + «Среднее», номер + 1.
+    function rebuild() {
+        const startMins = parseMinutes(startInput.value);
+        const avgMins = parseMinutes(avgInput.value);
+
+        if (startMins === null || avgMins === null || avgMins <= 0) {
+            scheduleList.innerHTML = '';
+            progressBox.style.display = 'none';
+            return;
+        }
+
+        while (currentSchedule.length < MAX_SHOTS) currentSchedule.push({ number: 0, minutes: 0, anchor: false });
+        currentSchedule.length = MAX_SHOTS;
+
+        let prev = null;
+        currentSchedule.forEach((roll, i) => {
+            if (roll.anchor) { prev = roll; return; }
+            if (i === 0) { roll.minutes = startMins; roll.number = 1; }
+            else { roll.minutes = prev.minutes + avgMins; roll.number = prev.number + 1; }
+            prev = roll;
+        });
+
+        lsSet(STORAGE_KEYS.schedule, JSON.stringify(currentSchedule.map(r => [r.number, r.minutes, r.anchor ? 1 : 0])));
+        render();
+    }
+
+    function render() {
+        scheduleList.innerHTML = '';
+        if (!currentSchedule.length) {
+            progressBox.style.display = 'none';
+            return;
+        }
+
+        currentSchedule.forEach((roll, i) => {
+            const isDay = isDayShift(roll.minutes);
+            const card = document.createElement('div');
+            card.id = `card-shot-${i + 1}`;
+            card.className = `card glass-panel ${isDay ? 'card-day' : 'card-night'}`;
+            card.dataset.index = String(i);
+            card.setAttribute('role', 'button');
+            card.tabIndex = 0;
+            card.innerHTML = `
+                <div class="card-info">
+                    <div class="card-header-row">
+                        <span class="status-dot"></span>
+                        <span class="card-number">Рулон №${roll.number}${roll.anchor ? ' <span class="card-edited" title="Время изменено вручную">✎</span>' : ''}</span>
+                    </div>
+                    <span class="card-badge ${isDay ? 'badge-day' : 'badge-night'}">${shiftName(roll.minutes)}</span>
+                </div>
+                <div class="card-right">
+                    <div class="card-time">${formatTime(roll.minutes)}</div>
+                    <div class="card-chevron">›</div>
+                </div>
+            `;
+            scheduleList.appendChild(card);
+        });
+
+        progressBox.style.display = 'block';
+        updateTimer();
+    }
+
+    // Таймер обратного отсчёта и прогресс-бар
     function updateTimer() {
         if (!currentSchedule.length) return;
 
         const now = new Date();
-        const currentNowMinutes = now.getHours() * 60 + now.getMinutes() + (now.getSeconds() / 60);
+        const nowMinutes = now.getHours() * 60 + now.getMinutes() + (now.getSeconds() / 60);
+        const nowTod = nowMinutes % 1440;
 
+        // Первый рулон, чьё время наступит в ближайшие 12 часов
         let nextIndex = currentSchedule.findIndex(shot => {
-            let diff = (shot.minutes % 1440) - (currentNowMinutes % 1440);
+            let diff = todOf(shot.minutes) - nowTod;
             if (diff < 0) diff += 1440;
             return diff > 0 && diff <= 720;
         });
 
+        // Окно списка: показываем 2 рулона до текущего, дальше — все.
+        // Если текущего нет (всё снято / следующий дальше 12 ч) — показываем весь список.
+        const firstVisible = (nextIndex === -1) ? 0 : Math.max(0, nextIndex - 2);
+        Array.from(scheduleList.children).forEach((card, i) => {
+            card.style.display = (i < firstVisible) ? 'none' : '';
+        });
+        if (firstVisible > 0) {
+            hiddenInfo.textContent = `⋯ скрыто ранее: ${firstVisible}`;
+            hiddenInfo.style.display = '';
+        } else {
+            hiddenInfo.style.display = 'none';
+        }
+
         document.querySelectorAll('.card').forEach(c => c.classList.remove('active-target'));
 
         if (nextIndex === -1) {
-            nextShotNumber.innerText = 'Все съемы завершены';
-            remainingTimeText.innerText = '';
+            nextShotNumber.textContent = 'Все съемы завершены';
+            remainingTimeText.textContent = '';
             progressFill.style.width = '100%';
             return;
         }
 
         const targetShot = currentSchedule[nextIndex];
-        const activeCard = document.getElementById(`card-shot-${targetShot.number}`);
-        if (activeCard) {
-            activeCard.classList.add('active-target');
-        }
+        const activeCard = document.getElementById(`card-shot-${nextIndex + 1}`);
+        if (activeCard) activeCard.classList.add('active-target');
 
-        let prevMinutes = (nextIndex > 0)
-            ? currentSchedule[nextIndex - 1].minutes % 1440
-            : (targetShot.minutes - (parseMinutes(avgInput.value) || 60)) % 1440;
-
-        let targetMinutes = targetShot.minutes % 1440;
+        const avgMins = parseMinutes(avgInput.value) || 60;
+        const prevMinutes = (nextIndex > 0) ? todOf(currentSchedule[nextIndex - 1].minutes) : todOf(targetShot.minutes - avgMins);
+        const targetMinutes = todOf(targetShot.minutes);
 
         let totalInterval = targetMinutes - prevMinutes;
         if (totalInterval <= 0) totalInterval += 1440;
 
-        let elapsed = (currentNowMinutes % 1440) - prevMinutes;
+        let elapsed = nowTod - prevMinutes;
         if (elapsed < 0) elapsed += 1440;
 
-        let progressPercent = Math.min(Math.max((elapsed / totalInterval) * 100, 0), 100);
+        const progressPercent = Math.min(Math.max((elapsed / totalInterval) * 100, 0), 100);
         progressFill.style.width = `${progressPercent}%`;
 
-        let remainingMinutesTotal = Math.floor(targetMinutes - (currentNowMinutes % 1440));
+        let remainingMinutesTotal = Math.floor(targetMinutes - nowTod);
         if (remainingMinutesTotal < 0) remainingMinutesTotal += 1440;
 
         const hoursLeft = Math.floor(remainingMinutesTotal / 60);
         const minsLeft = remainingMinutesTotal % 60;
 
-        nextShotNumber.innerText = `Следующий: №${targetShot.number}`;
-        remainingTimeText.innerText = (hoursLeft > 0)
+        nextShotNumber.textContent = `Следующий: №${targetShot.number}`;
+        remainingTimeText.textContent = (hoursLeft > 0)
             ? `Осталось: ${hoursLeft}ч ${minsLeft}мин`
             : `Осталось: ${minsLeft}мин`;
     }
 
+    // ───────── Редактирование рулона ─────────
+
+    function openEditor(index) {
+        const roll = currentSchedule[index];
+        if (!roll) return;
+
+        editingIndex = index;
+        editorTitle.textContent = `Рулон №${roll.number}`;
+        editorSubtitle.textContent = `${roll.anchor ? 'Изменено вручную' : 'В плане по расчёту'}: ${formatTime(roll.minutes)} · ${shiftName(roll.minutes)}`;
+        editNumber.value = String(roll.number);
+        editTime.value = formatTime(roll.minutes);
+        editError.textContent = '';
+        btnReset.style.display = roll.anchor ? '' : 'none';
+
+        editorOverlay.classList.add('show');
+        // Поле времени в фокусе и выделено целиком — можно сразу печатать новое значение
+        editTime.focus();
+        setTimeout(() => selectAllIn(editTime), 0);
+    }
+
+    function closeEditor() {
+        editorOverlay.classList.remove('show');
+        editingIndex = -1;
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    }
+
+    // Выделение всего значения поля: при фокусе и при первом клике по полю,
+    // чтобы новое значение вводилось сразу, без удаления старого
+    function selectAllIn(input) {
+        try { input.select(); input.setSelectionRange(0, input.value.length); } catch (e) {}
+    }
+    function selectAllOnFocus(input) {
+        let pending = false;
+        input.addEventListener('focus', () => { pending = true; setTimeout(() => selectAllIn(input), 0); });
+        input.addEventListener('click', () => { if (pending) { pending = false; selectAllIn(input); } });
+    }
+
+    function saveEditor() {
+        if (editingIndex < 0) return;
+        const roll = currentSchedule[editingIndex];
+
+        const newTod = parseMinutes(editTime.value);
+        const newNumber = parseInt(editNumber.value, 10);
+
+        if (newTod === null) { editError.textContent = 'Введите время в формате ЧЧ:ММ'; return; }
+        if (!newNumber || newNumber < 1) { editError.textContent = 'Введите номер — целое число от 1'; return; }
+
+        // Берём ближайшее к прежнему значение, чтобы правка не «перепрыгивала» на сутки,
+        // но не даём рулону встать раньше предыдущего (для первого — раньше начала суток)
+        let delta = ((newTod - todOf(roll.minutes)) % 1440 + 1440) % 1440;
+        if (delta > 720) delta -= 1440;
+        let newMinutes = roll.minutes + delta;
+        const lowerBound = editingIndex > 0 ? currentSchedule[editingIndex - 1].minutes : 0;
+        if (newMinutes < lowerBound) newMinutes += 1440;
+        roll.minutes = newMinutes;
+        roll.number = newNumber;
+        roll.anchor = true;
+
+        closeEditor();
+        rebuild();
+    }
+
+    function resetEditor() {
+        if (editingIndex < 0) return;
+        currentSchedule[editingIndex].anchor = false;
+        closeEditor();
+        rebuild();
+    }
+
+    scheduleList.addEventListener('click', e => {
+        const card = e.target.closest('.card');
+        if (card) openEditor(parseInt(card.dataset.index, 10));
+    });
+    scheduleList.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target.closest('.card');
+        if (card) { e.preventDefault(); openEditor(parseInt(card.dataset.index, 10)); }
+    });
+    btnSave.addEventListener('click', saveEditor);
+    btnCancel.addEventListener('click', closeEditor);
+    btnReset.addEventListener('click', resetEditor);
+    editorOverlay.addEventListener('click', e => { if (e.target === editorOverlay) closeEditor(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEditor(); });
+    editNumber.addEventListener('input', () => {
+        editNumber.value = editNumber.value.replace(/\D/g, '').substring(0, 4);
+        editError.textContent = '';
+    });
+    selectAllOnFocus(editNumber);
+    selectAllOnFocus(editTime);
+    [editNumber, editTime].forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') saveEditor(); }));
+
+    // Запуск таймера каждую секунду
     setInterval(updateTimer, 1000);
+
+    // Старт приложения
     loadSavedData();
 </script>
 </body>
