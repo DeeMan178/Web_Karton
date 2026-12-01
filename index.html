@@ -419,7 +419,6 @@
 
     <div class="queue-header">
         <span>Очередь съёмов (Расчёт)</span>
-        <span class="queue-hint">нажмите на рулон, чтобы изменить</span>
     </div>
     <div id="hiddenInfo" class="hidden-info" style="display: none;"></div>
     <main id="scheduleList" class="cards-list"></main>
@@ -651,12 +650,7 @@
         Array.from(scheduleList.children).forEach((card, i) => {
             card.style.display = (i < firstVisible) ? 'none' : '';
         });
-        if (firstVisible > 0) {
-            hiddenInfo.textContent = `⋯ скрыто ранее: ${firstVisible}`;
-            hiddenInfo.style.display = '';
-        } else {
-            hiddenInfo.style.display = 'none';
-        }
+        hiddenInfo.style.display = 'none';
 
         document.querySelectorAll('.card').forEach(c => c.classList.remove('active-target'));
 
