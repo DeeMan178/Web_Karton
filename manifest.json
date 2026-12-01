@@ -1,0 +1,16 @@
+{
+  "name": "Картонтоль — расчёт съёмов",
+  "short_name": "Картонтоль",
+  "description": "Очередь съёмов рулонов: расчёт по среднему интервалу, таймер до следующего рулона, правка времени и номера.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0c10",
+  "theme_color": "#0a0c10",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
