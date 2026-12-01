@@ -728,9 +728,24 @@
         try { input.select(); input.setSelectionRange(0, input.value.length); } catch (e) {}
     }
     function selectAllOnFocus(input) {
-        let pending = false;
-        input.addEventListener('focus', () => { pending = true; setTimeout(() => selectAllIn(input), 0); });
-        input.addEventListener('click', () => { if (pending) { pending = false; selectAllIn(input); } });
+        let justFocused = false;
+        input.addEventListener('focus', () => {
+            justFocused = true;
+            setTimeout(() => selectAllIn(input), 0);
+        });
+        input.addEventListener('mouseup', e => {
+            if (justFocused) {
+                e.preventDefault();
+                justFocused = false;
+                selectAllIn(input);
+            }
+        });
+        input.addEventListener('click', () => {
+            if (justFocused) {
+                justFocused = false;
+                selectAllIn(input);
+            }
+        });
     }
 
     function saveEditor() {
@@ -783,8 +798,7 @@
         editNumber.value = editNumber.value.replace(/\D/g, '').substring(0, 4);
         editError.textContent = '';
     });
-    selectAllOnFocus(editNumber);
-    selectAllOnFocus(editTime);
+    [time1, time2, start, avg, editNumber, editTime].forEach(selectAllOnFocus);
     [editNumber, editTime].forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') saveEditor(); }));
 
     // Запуск таймера каждую секунду
